@@ -9,41 +9,50 @@ import {
   PropertyPaneToggle
 } from '@microsoft/sp-property-pane';
 
-import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
-
 import {
-  PropertyFieldFilePicker,
-  IFilePickerResult
-} from '@pnp/spfx-property-controls/lib/PropertyFieldFilePicker';
-
-import LinkedImage from './components/LinkedImage';
-
-import {
-  CaptionAlignment,
-  ILinkedImageProps,
-  LinkedImageAlignment
-} from './components/ILinkedImageProps';
+  BaseClientSideWebPart
+} from '@microsoft/sp-webpart-base';
 
 import {
   SPHttpClient,
   SPHttpClientResponse
 } from '@microsoft/sp-http';
 
+import {
+  IFilePickerResult,
+  PropertyFieldFilePicker
+} from '@pnp/spfx-property-controls/lib/PropertyFieldFilePicker';
+
+import LinkedImage from './components/LinkedImage';
+
+import {
+  CaptionAlignment,
+  ImageFit,
+  ILinkedImageProps,
+  LinkedImageAlignment
+} from './components/ILinkedImageProps';
+
 
 export interface ILinkedImageWebPartProps {
   imageUrl: string;
   filePickerResult?: IFilePickerResult;
+
   linkUrl: string;
   altText: string;
   tooltip: string;
   openInNewTab: boolean;
+
   imageWidth: number;
+  imageHeight: number;
+  imageFit: ImageFit;
+
   alignment: LinkedImageAlignment;
   roundedCorners: boolean;
   enableHoverEffect: boolean;
+
   captionText: string;
-captionFontSize: number;
-captionAlignment: CaptionAlignment;
+  captionFontSize: number;
+  captionAlignment: CaptionAlignment;
 }
 
 
@@ -52,25 +61,52 @@ export default class LinkedImageWebPart
 
   public render(): void {
     const element: React.ReactElement<ILinkedImageProps> =
-      React.createElement(LinkedImage, {
-        imageUrl: this.properties.imageUrl || '',
-        linkUrl: this.properties.linkUrl || '',
-        altText: this.properties.altText || '',
-        tooltip: this.properties.tooltip || '',
-        openInNewTab: this.properties.openInNewTab ?? false,
-        imageWidth: this.properties.imageWidth || 300,
-        alignment: this.properties.alignment || 'left',
-        roundedCorners: this.properties.roundedCorners ?? false,
-        enableHoverEffect: this.properties.enableHoverEffect ?? true,
-        captionText:
-  this.properties.captionText || '',
+      React.createElement(
+        LinkedImage,
+        {
+          imageUrl:
+            this.properties.imageUrl || '',
 
-captionFontSize:
-  this.properties.captionFontSize || 18,
+          linkUrl:
+            this.properties.linkUrl || '',
 
-captionAlignment:
-  this.properties.captionAlignment || 'centre'
-      });
+          altText:
+            this.properties.altText || '',
+
+          tooltip:
+            this.properties.tooltip || '',
+
+          openInNewTab:
+            this.properties.openInNewTab ?? false,
+
+          imageWidth:
+            this.properties.imageWidth || 300,
+
+          imageHeight:
+            this.properties.imageHeight || 200,
+
+          imageFit:
+            this.properties.imageFit || 'cover',
+
+          alignment:
+            this.properties.alignment || 'left',
+
+          roundedCorners:
+            this.properties.roundedCorners ?? false,
+
+          enableHoverEffect:
+            this.properties.enableHoverEffect ?? true,
+
+          captionText:
+            this.properties.captionText || '',
+
+          captionFontSize:
+            this.properties.captionFontSize || 18,
+
+          captionAlignment:
+            this.properties.captionAlignment || 'centre'
+        }
+      );
 
     ReactDom.render(
       element,
@@ -88,6 +124,20 @@ captionAlignment:
       this.properties.imageWidth = 300;
     }
 
+    if (this.properties.imageHeight === undefined) {
+      this.properties.imageHeight = 200;
+    }
+
+    /*
+     * Existing instances created before image-fit support
+     * will default to Cover. Change this to 'original' if
+     * you want historical instances to retain their former
+     * proportional-height behaviour automatically.
+     */
+    if (this.properties.imageFit === undefined) {
+      this.properties.imageFit = 'cover';
+    }
+
     if (this.properties.alignment === undefined) {
       this.properties.alignment = 'left';
     }
@@ -96,203 +146,237 @@ captionAlignment:
       this.properties.roundedCorners = false;
     }
 
-    if (this.properties.enableHoverEffect === undefined) {
+    if (
+      this.properties.enableHoverEffect === undefined
+    ) {
       this.properties.enableHoverEffect = true;
     }
-if (this.properties.captionText === undefined) {
-  this.properties.captionText = '';
-}
 
-if (this.properties.captionFontSize === undefined) {
-  this.properties.captionFontSize = 18;
-}
+    if (this.properties.captionText === undefined) {
+      this.properties.captionText = '';
+    }
 
-if (this.properties.captionAlignment === undefined) {
-  this.properties.captionAlignment = 'centre';
-}
+    if (
+      this.properties.captionFontSize === undefined
+    ) {
+      this.properties.captionFontSize = 18;
+    }
+
+    if (
+      this.properties.captionAlignment === undefined
+    ) {
+      this.properties.captionAlignment = 'centre';
+    }
+
     return super.onInit();
   }
 
 
   protected onDispose(): void {
-    ReactDom.unmountComponentAtNode(this.domElement);
-  }
-
-private async uploadImageToSiteAssets(
-  pickerResult: IFilePickerResult
-): Promise<string> {
-
-  const file: File =
-    await pickerResult.downloadFileContent();
-
-  if (!file) {
-    throw new Error(
-      'The selected upload could not be read.'
+    ReactDom.unmountComponentAtNode(
+      this.domElement
     );
   }
 
-  const webUrl: string =
-    this.context.pageContext.web.absoluteUrl;
 
-  const webServerRelativeUrl: string =
-    this.context.pageContext.web.serverRelativeUrl === '/'
-      ? ''
-      : this.context.pageContext.web.serverRelativeUrl;
+  private async uploadImageToSiteAssets(
+    pickerResult: IFilePickerResult
+  ): Promise<string> {
 
-  const targetFolderServerRelativeUrl: string =
-    `${webServerRelativeUrl}/SiteAssets/Linked Images`;
+    const file: File =
+      await pickerResult.downloadFileContent();
 
-  /*
-   * Ensure the Linked Images folder exists.
-   *
-   * A failure is ignored here because SharePoint returns
-   * an error if the folder already exists.
-   */
-  const createFolderUrl: string =
-    `${webUrl}/_api/web/folders/addUsingPath(decodedurl='` +
-    `${this.escapeODataValue(targetFolderServerRelativeUrl)}')`;
-
-  const createFolderResponse: SPHttpClientResponse =
-    await this.context.spHttpClient.post(
-      createFolderUrl,
-      SPHttpClient.configurations.v1,
-      {
-        headers: {
-          Accept:
-            'application/json;odata.metadata=none'
-        }
-      }
-    );
-
-  if (
-    !createFolderResponse.ok &&
-    createFolderResponse.status !== 409
-  ) {
-    const folderError: string =
-      await createFolderResponse.text();
-
-    /*
-     * Do not stop if SharePoint reports that the folder
-     * already exists.
-     */
-    if (
-      folderError
-        .toLowerCase()
-        .indexOf('already exists') === -1
-    ) {
+    if (!file) {
       throw new Error(
-        `The Linked Images folder could not be created. ` +
-        `${folderError}`
+        'The selected upload could not be read.'
       );
     }
-  }
 
-  const safeFileName: string =
-    this.createSafeFileName(file.name);
+    const webUrl: string =
+      this.context.pageContext.web.absoluteUrl;
 
-  const escapedFolderUrl: string =
-    this.escapeODataValue(
-      targetFolderServerRelativeUrl
-    );
+    const currentWebServerRelativeUrl: string =
+      this.context.pageContext.web.serverRelativeUrl;
 
-  const escapedFileName: string =
-    this.escapeODataValue(safeFileName);
+    const webServerRelativeUrl: string =
+      currentWebServerRelativeUrl === '/'
+        ? ''
+        : currentWebServerRelativeUrl;
 
-  const uploadUrl: string =
-    `${webUrl}/_api/web/` +
-    `getfolderbyserverrelativeurl('${escapedFolderUrl}')/` +
-    `files/add(overwrite=true,url='${escapedFileName}')`;
+    const targetFolderServerRelativeUrl: string =
+      `${webServerRelativeUrl}/SiteAssets/Linked Images`;
 
-  const uploadResponse: SPHttpClientResponse =
-    await this.context.spHttpClient.post(
-      uploadUrl,
-      SPHttpClient.configurations.v1,
-      {
-        body: file,
-        headers: {
-          Accept:
-            'application/json;odata.metadata=none'
-        }
+    const escapedTargetFolder: string =
+      this.escapeODataValue(
+        targetFolderServerRelativeUrl
+      );
+
+    const createFolderUrl: string =
+      `${webUrl}/_api/web/folders/` +
+      `addUsingPath(decodedurl='${escapedTargetFolder}')`;
+
+    const createFolderResponse:
+      SPHttpClientResponse =
+        await this.context.spHttpClient.post(
+          createFolderUrl,
+          SPHttpClient.configurations.v1,
+          {
+            headers: {
+              Accept:
+                'application/json;odata.metadata=none'
+            }
+          }
+        );
+
+    if (
+      !createFolderResponse.ok &&
+      createFolderResponse.status !== 409
+    ) {
+      const folderError: string =
+        await createFolderResponse.text();
+
+      const folderAlreadyExists: boolean =
+        folderError
+          .toLowerCase()
+          .indexOf('already exists') !== -1;
+
+      if (!folderAlreadyExists) {
+        throw new Error(
+          'The Linked Images folder could not be ' +
+          `created. ${folderError}`
+        );
       }
-    );
+    }
 
-  if (!uploadResponse.ok) {
-    const uploadError: string =
-      await uploadResponse.text();
+    const safeFileName: string =
+      this.createSafeFileName(
+        file.name
+      );
 
-    throw new Error(
-      `The image could not be uploaded. ${uploadError}`
+    const escapedFolderUrl: string =
+      this.escapeODataValue(
+        targetFolderServerRelativeUrl
+      );
+
+    const escapedFileName: string =
+      this.escapeODataValue(
+        safeFileName
+      );
+
+    const uploadUrl: string =
+      `${webUrl}/_api/web/` +
+      `getfolderbyserverrelativeurl(` +
+      `'${escapedFolderUrl}')/` +
+      `files/add(` +
+      `overwrite=true,` +
+      `url='${escapedFileName}')`;
+
+    const uploadResponse:
+      SPHttpClientResponse =
+        await this.context.spHttpClient.post(
+          uploadUrl,
+          SPHttpClient.configurations.v1,
+          {
+            body: file,
+            headers: {
+              Accept:
+                'application/json;odata.metadata=none'
+            }
+          }
+        );
+
+    if (!uploadResponse.ok) {
+      const uploadError: string =
+        await uploadResponse.text();
+
+      throw new Error(
+        `The image could not be uploaded. ` +
+        `${uploadError}`
+      );
+    }
+
+    const encodedFolderPath: string =
+      targetFolderServerRelativeUrl
+        .split('/')
+        .map(
+          (pathPart: string): string =>
+            encodeURIComponent(pathPart)
+        )
+        .join('/');
+
+    const encodedFileName: string =
+      encodeURIComponent(
+        safeFileName
+      );
+
+    return (
+      `${window.location.origin}` +
+      `${encodedFolderPath}/` +
+      `${encodedFileName}`
     );
   }
 
-  /*
-   * Return an encoded absolute URL suitable for use
-   * as the image src value.
-   */
-  const encodedFolderPath: string =
-    targetFolderServerRelativeUrl
-      .split('/')
-      .map((part: string): string =>
-        encodeURIComponent(part)
-      )
-      .join('/');
 
-  const encodedFileName: string =
-    encodeURIComponent(safeFileName);
-
-  return (
-    `${window.location.origin}` +
-    `${encodedFolderPath}/` +
-    `${encodedFileName}`
-  );
-}
-
-private escapeODataValue(
-  value: string
-): string {
-  return value.replace(/'/g, "''");
-}
+  private escapeODataValue(
+    value: string
+  ): string {
+    return value.replace(
+      /'/g,
+      "''"
+    );
+  }
 
 
-private createSafeFileName(
-  originalFileName: string
-): string {
+  private createSafeFileName(
+    originalFileName: string
+  ): string {
 
-  const cleanedFileName: string =
-    originalFileName
-      .trim()
-      .replace(/[~"#%&*:<>?/\\{|}]/g, '-')
-      .replace(/\s+/g, ' ');
-
-  const lastDotIndex: number =
-    cleanedFileName.lastIndexOf('.');
-
-  const baseName: string =
-    lastDotIndex > 0
-      ? cleanedFileName.substring(
-          0,
-          lastDotIndex
+    const cleanedFileName: string =
+      originalFileName
+        .trim()
+        .replace(
+          /[~"#%&*:<>?/\\{|}]/g,
+          '-'
         )
-      : cleanedFileName;
+        .replace(
+          /\s+/g,
+          ' '
+        );
 
-  const extension: string =
-    lastDotIndex > 0
-      ? cleanedFileName.substring(
-          lastDotIndex
-        )
-      : '';
+    const lastDotIndex: number =
+      cleanedFileName.lastIndexOf('.');
 
-  /*
-   * Add a timestamp so that two uploads with the same
-   * name do not accidentally replace one another.
-   */
-  const timestamp: string =
-    new Date()
-      .toISOString()
-      .replace(/[-:.TZ]/g, '');
+    const baseName: string =
+      lastDotIndex > 0
+        ? cleanedFileName.substring(
+            0,
+            lastDotIndex
+          )
+        : cleanedFileName;
 
-  return `${baseName}-${timestamp}${extension}`;
-}
+    const extension: string =
+      lastDotIndex > 0
+        ? cleanedFileName.substring(
+            lastDotIndex
+          )
+        : '';
+
+    const timestamp: string =
+      new Date()
+        .toISOString()
+        .replace(
+          /[-:.TZ]/g,
+          ''
+        );
+
+    return (
+      `${baseName}-` +
+      `${timestamp}` +
+      `${extension}`
+    );
+  }
+
+
   protected getPropertyPaneConfiguration():
     IPropertyPaneConfiguration {
 
@@ -301,7 +385,9 @@ private createSafeFileName(
         {
           header: {
             description:
-              'Configure the linked image. The link opens directly without the SharePoint image lightbox.'
+              'Configure the linked image. ' +
+              'The link opens directly without the ' +
+              'SharePoint image lightbox.'
           },
 
           groups: [
@@ -309,39 +395,57 @@ private createSafeFileName(
               groupName: 'Image',
 
               groupFields: [
-
                 PropertyFieldFilePicker(
                   'filePickerResult',
                   {
-                    // PnP FilePicker currently exposes a conflicting SPFx context type.
+                    /*
+                     * The PnP control currently exposes a
+                     * conflicting SPFx context type.
+                     */
+                   // PnP FilePicker currently exposes a conflicting SPFx context type.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    context: this.context as any,
+context: this.context as any,
 
-                    filePickerResult:
-                      this.properties.filePickerResult as IFilePickerResult,
+filePickerResult:
+  this.properties.filePickerResult as IFilePickerResult,
 
-                    onPropertyChange:
-                      this.onPropertyPaneFieldChanged.bind(this),
+onPropertyChange:
+  this.onPropertyPaneFieldChanged.bind(this),
 
-                    properties:
-                      this.properties,
+properties:
+  this.properties,
 
                     onSave: async (
                       result: IFilePickerResult
                     ): Promise<void> => {
-                      this.properties.filePickerResult = result;
+
+                      this.properties
+                        .filePickerResult =
+                          result;
 
                       try {
-                        if (result.fileAbsoluteUrl) {
-                          this.properties.imageUrl = result.fileAbsoluteUrl;
+                        if (
+                          result.fileAbsoluteUrl
+                        ) {
+                          this.properties.imageUrl =
+                            result.fileAbsoluteUrl;
                         } else {
                           this.properties.imageUrl =
-                            await this.uploadImageToSiteAssets(result);
+                            await this
+                              .uploadImageToSiteAssets(
+                                result
+                              );
                         }
 
                         this.render();
-                        this.context.propertyPane.refresh();
-                      } catch (error: unknown) {
+
+                        this.context
+                          .propertyPane
+                          .refresh();
+
+                      } catch (
+                        error: unknown
+                      ) {
                         const errorMessage: string =
                           error instanceof Error
                             ? error.message
@@ -353,17 +457,19 @@ private createSafeFileName(
                         );
 
                         window.alert(
-                          `The image could not be uploaded.\n\n` +
-                          `${errorMessage}`
+                          'The image could not be ' +
+                          'uploaded.\n\n' +
+                          errorMessage
                         );
                       }
                     },
 
                     onChanged: (
                       result: IFilePickerResult
-                    ) => {
-                      this.properties.filePickerResult =
-                        result;
+                    ): void => {
+                      this.properties
+                        .filePickerResult =
+                          result;
                     },
 
                     key:
@@ -385,7 +491,20 @@ private createSafeFileName(
                     ],
 
                     hideWebSearchTab: true,
-hideOneDriveTab: true,
+
+                    /*
+                     * OneDrive is deliberately hidden because
+                     * its picker presentation is unreliable
+                     * in the current SPFx/PnP combination.
+                     */
+                    hideOneDriveTab: true,
+
+                    /*
+                     * Local upload is enabled. The selected
+                     * file is saved under:
+                     *
+                     * Site Assets/Linked Images
+                     */
                     hideLocalUploadTab: false,
 
                     includePageLibraries: false
@@ -400,7 +519,8 @@ hideOneDriveTab: true,
                       'Or enter an image URL',
 
                     description:
-                      'Optional: paste an image URL manually instead of using Browse.'
+                      'Optional: paste an image URL ' +
+                      'manually instead of using Browse.'
                   }
                 ),
 
@@ -412,7 +532,59 @@ hideOneDriveTab: true,
                       'Alternative text',
 
                     description:
-                      'Describe the purpose or content of the image.'
+                      'Describe the purpose or content ' +
+                      'of the image.'
+                  }
+                ),
+
+
+                PropertyPaneTextField(
+                  'captionText',
+                  {
+                    label:
+                      'Caption',
+
+                    description:
+                      'Optional text displayed underneath ' +
+                      'the image.'
+                  }
+                ),
+
+
+                PropertyPaneSlider(
+                  'captionFontSize',
+                  {
+                    label:
+                      'Caption font size',
+
+                    min: 12,
+                    max: 36,
+                    step: 1,
+                    showValue: true
+                  }
+                ),
+
+
+                PropertyPaneDropdown(
+                  'captionAlignment',
+                  {
+                    label:
+                      'Caption alignment',
+
+                    options: [
+                      {
+                        key: 'left',
+                        text: 'Left'
+                      },
+                      {
+                        key: 'centre',
+                        text: 'Centre'
+                      },
+                      {
+                        key: 'right',
+                        text: 'Right'
+                      }
+                    ]
                   }
                 ),
 
@@ -424,7 +596,8 @@ hideOneDriveTab: true,
                       'Tooltip',
 
                     description:
-                      'Optional text displayed when a pointer rests over the image.'
+                      'Optional text displayed when a ' +
+                      'pointer rests over the image.'
                   }
                 ),
 
@@ -435,13 +608,51 @@ hideOneDriveTab: true,
                     label:
                       'Image width',
 
-                    min: 100,
-
+                    min: 40,
                     max: 1600,
-
                     step: 10,
-
                     showValue: true
+                  }
+                ),
+
+
+                PropertyPaneSlider(
+                  'imageHeight',
+                  {
+                    label:
+                      'Image height',
+
+                    min: 40,
+                    max: 1000,
+                    step: 10,
+                    showValue: true
+                  }
+                ),
+
+
+                PropertyPaneDropdown(
+                  'imageFit',
+                  {
+                    label:
+                      'Image fit',
+
+                    options: [
+                      {
+                        key: 'cover',
+                        text:
+                          'Cover - fill and crop'
+                      },
+                      {
+                        key: 'contain',
+                        text:
+                          'Contain - show whole image'
+                      },
+                      {
+                        key: 'original',
+                        text:
+                          'Original proportions'
+                      }
+                    ]
                   }
                 ),
 
@@ -506,7 +717,6 @@ hideOneDriveTab: true,
               groupName: 'Link',
 
               groupFields: [
-
                 PropertyPaneTextField(
                   'linkUrl',
                   {
@@ -514,60 +724,11 @@ hideOneDriveTab: true,
                       'Destination URL',
 
                     description:
-                      'Enter the page, document or website that should open.'
+                      'Enter the page, document or ' +
+                      'website that should open.'
                   }
                 ),
-PropertyPaneTextField(
-  'captionText',
-  {
-    label:
-      'Caption',
 
-    description:
-      'Optional text displayed underneath the image.'
-  }
-),
-
-
-PropertyPaneSlider(
-  'captionFontSize',
-  {
-    label:
-      'Caption font size',
-
-    min: 12,
-
-    max: 36,
-
-    step: 1,
-
-    showValue: true
-  }
-),
-
-
-PropertyPaneDropdown(
-  'captionAlignment',
-  {
-    label:
-      'Caption alignment',
-
-    options: [
-      {
-        key: 'left',
-        text: 'Left'
-      },
-      {
-        key: 'centre',
-        text: 'Centre'
-      },
-      {
-        key: 'right',
-        text: 'Right'
-      }
-    ]
-  }
-),
 
                 PropertyPaneToggle(
                   'openInNewTab',

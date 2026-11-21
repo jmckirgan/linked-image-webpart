@@ -1,6 +1,11 @@
 import * as React from 'react';
+
 import styles from './LinkedImage.module.scss';
-import { ILinkedImageProps } from './ILinkedImageProps';
+
+import {
+  ILinkedImageProps
+} from './ILinkedImageProps';
+
 
 const LinkedImage: React.FC<ILinkedImageProps> = ({
   imageUrl,
@@ -9,6 +14,8 @@ const LinkedImage: React.FC<ILinkedImageProps> = ({
   tooltip,
   openInNewTab,
   imageWidth,
+  imageHeight,
+  imageFit,
   alignment,
   roundedCorners,
   enableHoverEffect,
@@ -26,16 +33,22 @@ const LinkedImage: React.FC<ILinkedImageProps> = ({
   const hasCaption: boolean =
     captionText.trim().length > 0;
 
-  const containerClassName: string = [
-    styles.linkedImage,
+
+  const containerAlignmentClass: string =
     alignment === 'left'
       ? styles.left
       : alignment === 'right'
         ? styles.right
-        : styles.centre
+        : styles.centre;
+
+
+  const containerClassName: string = [
+    styles.linkedImage,
+    containerAlignmentClass
   ]
     .filter(Boolean)
     .join(' ');
+
 
   const cardClassName: string = [
     styles.card,
@@ -49,12 +62,14 @@ const LinkedImage: React.FC<ILinkedImageProps> = ({
     .filter(Boolean)
     .join(' ');
 
+
   const captionAlignmentClass: string =
     captionAlignment === 'left'
       ? styles.captionLeft
       : captionAlignment === 'right'
         ? styles.captionRight
         : styles.captionCentre;
+
 
   const captionClassName: string = [
     styles.caption,
@@ -63,43 +78,64 @@ const LinkedImage: React.FC<ILinkedImageProps> = ({
     .filter(Boolean)
     .join(' ');
 
+
+  const imageStyle: React.CSSProperties =
+    imageFit === 'original'
+      ? {
+          width: '100%',
+          height: 'auto'
+        }
+      : {
+          width: '100%',
+          height: `${imageHeight}px`,
+          objectFit: imageFit
+        };
+
+
+  const cardStyle: React.CSSProperties = {
+    width: `${imageWidth}px`,
+    maxWidth: '100%'
+  };
+
+
   if (!hasImage) {
     return (
-      <div className={styles.placeholder}>
-
+      <div className={containerClassName}>
         <div
-          className={styles.placeholderIcon}
-          aria-hidden="true"
+          className={styles.placeholder}
+          style={cardStyle}
         >
-          Image
-        </div>
+          <div
+            className={styles.placeholderIcon}
+            aria-hidden="true"
+          >
+            Image
+          </div>
 
-        <div className={styles.placeholderTitle}>
-          Linked Image
-        </div>
+          <div className={styles.placeholderTitle}>
+            Linked Image
+          </div>
 
-        <div className={styles.placeholderText}>
-          Open the web-part properties and choose an image.
+          <div className={styles.placeholderText}>
+            Open the web-part properties and choose an image.
+          </div>
         </div>
-
       </div>
     );
   }
 
-  const cardContent = (
+
+  const cardContent: React.ReactElement = (
     <div
       className={cardClassName}
-      style={{
-        width: `${imageWidth}px`,
-        maxWidth: '100%'
-      }}
+      style={cardStyle}
     >
-
       <img
         className={styles.image}
         src={imageUrl}
         alt={altText || ''}
         title={tooltip || undefined}
+        style={imageStyle}
       />
 
       {hasCaption && (
@@ -112,13 +148,12 @@ const LinkedImage: React.FC<ILinkedImageProps> = ({
           {captionText}
         </div>
       )}
-
     </div>
   );
 
+
   return (
     <div className={containerClassName}>
-
       {hasLink ? (
         <a
           className={styles.imageLink}
@@ -145,9 +180,9 @@ const LinkedImage: React.FC<ILinkedImageProps> = ({
       ) : (
         cardContent
       )}
-
     </div>
   );
 };
+
 
 export default LinkedImage;

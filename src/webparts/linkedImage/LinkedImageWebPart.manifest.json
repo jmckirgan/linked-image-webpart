@@ -32,6 +32,8 @@
       "tooltip": "",
       "openInNewTab": false,
       "imageWidth": 300,
+"imageHeight": 200,
+"imageFit": "cover",
       "alignment": "left",
       "roundedCorners": false,
       "enableHoverEffect": true,
