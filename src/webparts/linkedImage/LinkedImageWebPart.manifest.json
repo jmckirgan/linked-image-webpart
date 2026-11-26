@@ -27,6 +27,7 @@
     "officeFabricIconFontName": "Photo2",
     "properties": {
       "imageUrl": "",
+      
       "linkUrl": "",
       "altText": "",
       "tooltip": "",

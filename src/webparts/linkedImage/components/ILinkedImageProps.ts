@@ -12,7 +12,9 @@ export type ImageFit =
   | 'cover'
   | 'contain'
   | 'original';
-
+export type ImageShape =
+  | 'standard'
+  | 'circle';
 export interface ILinkedImageProps {
   imageUrl: string;
   linkUrl: string;
@@ -23,7 +25,7 @@ export interface ILinkedImageProps {
   imageWidth: number;
   imageHeight: number;
   imageFit: ImageFit;
-
+imageShape: ImageShape;
   alignment: LinkedImageAlignment;
   roundedCorners: boolean;
   enableHoverEffect: boolean;

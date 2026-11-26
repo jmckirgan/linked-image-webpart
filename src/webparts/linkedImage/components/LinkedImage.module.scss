@@ -1,19 +1,23 @@
 .linkedImage {
   box-sizing: border-box;
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
 }
 
 .left {
-  text-align: left;
+  display: flex;
+  justify-content: flex-start;
 }
 
+
 .centre {
-  text-align: center;
+  display: flex;
+  justify-content: center;
 }
 
 .right {
-  text-align: right;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .imageLink {
@@ -41,6 +45,11 @@
     box-shadow 160ms ease;
 }
 
+.circleCard {
+  background-color: transparent;
+  overflow: visible;
+}
+
 .roundedCard {
   border-radius: 8px;
 }
@@ -49,7 +58,7 @@
   display: block;
   width: 100%;
   border: 0;
-  background-color: #f3f2f1;
+ 
 }
 .caption {
   box-sizing: border-box;

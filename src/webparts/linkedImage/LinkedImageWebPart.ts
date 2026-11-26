@@ -28,6 +28,7 @@ import LinkedImage from './components/LinkedImage';
 import {
   CaptionAlignment,
   ImageFit,
+  ImageShape,
   ILinkedImageProps,
   LinkedImageAlignment
 } from './components/ILinkedImageProps';
@@ -45,7 +46,7 @@ export interface ILinkedImageWebPartProps {
   imageWidth: number;
   imageHeight: number;
   imageFit: ImageFit;
-
+imageShape: ImageShape;
   alignment: LinkedImageAlignment;
   roundedCorners: boolean;
   enableHoverEffect: boolean;
@@ -87,7 +88,8 @@ export default class LinkedImageWebPart
 
           imageFit:
             this.properties.imageFit || 'cover',
-
+imageShape:
+  this.properties.imageShape || 'standard',
           alignment:
             this.properties.alignment || 'left',
 
@@ -137,6 +139,9 @@ export default class LinkedImageWebPart
     if (this.properties.imageFit === undefined) {
       this.properties.imageFit = 'cover';
     }
+    if (this.properties.imageShape === undefined) {
+  this.properties.imageShape = 'standard';
+}
 
     if (this.properties.alignment === undefined) {
       this.properties.alignment = 'left';
@@ -655,7 +660,23 @@ properties:
                     ]
                   }
                 ),
+PropertyPaneDropdown(
+  'imageShape',
+  {
+    label: 'Image shape',
 
+    options: [
+      {
+        key: 'standard',
+        text: 'Standard'
+      },
+      {
+        key: 'circle',
+        text: 'Circle'
+      }
+    ]
+  }
+),
 
                 PropertyPaneDropdown(
                   'alignment',

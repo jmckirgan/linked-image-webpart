@@ -16,6 +16,8 @@ const LinkedImage: React.FC<ILinkedImageProps> = ({
   imageWidth,
   imageHeight,
   imageFit,
+  imageShape,
+
   alignment,
   roundedCorners,
   enableHoverEffect,
@@ -51,14 +53,17 @@ const LinkedImage: React.FC<ILinkedImageProps> = ({
 
 
   const cardClassName: string = [
-    styles.card,
-    roundedCorners
-      ? styles.roundedCard
-      : '',
-    enableHoverEffect
-      ? styles.hoverEffect
-      : ''
-  ]
+  styles.card,
+  imageShape === 'circle'
+    ? styles.circleCard
+    : '',
+  roundedCorners && imageShape !== 'circle'
+    ? styles.roundedCard
+    : '',
+  enableHoverEffect
+    ? styles.hoverEffect
+    : ''
+]
     .filter(Boolean)
     .join(' ');
 
@@ -80,7 +85,14 @@ const LinkedImage: React.FC<ILinkedImageProps> = ({
 
 
   const imageStyle: React.CSSProperties =
-    imageFit === 'original'
+  imageShape === 'circle'
+    ? {
+        width: `${imageWidth}px`,
+        height: `${imageWidth}px`,
+        objectFit: 'cover',
+        borderRadius: '50%'
+      }
+    : imageFit === 'original'
       ? {
           width: '100%',
           height: 'auto'
