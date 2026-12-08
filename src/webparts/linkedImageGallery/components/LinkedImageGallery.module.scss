@@ -1,0 +1,273 @@
+.galleryHost {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+.gallery {
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  align-items: start;
+}
+
+.item {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.itemSelected {
+  outline: 2px solid #0f6cbd;
+  outline-offset: 4px;
+}
+
+.imageLink,
+.cardButton {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  color: inherit;
+  line-height: normal;
+  text-align: inherit;
+  text-decoration: none;
+  vertical-align: top;
+  background: transparent;
+  border: 0;
+}
+
+.cardButton {
+  cursor: pointer;
+}
+
+.imageLink:focus-visible,
+.cardButton:focus-visible,
+.toolbarButton:focus-visible,
+.addButton:focus-visible,
+.settingsButton:focus-visible {
+  outline: 3px solid #005a9e;
+  outline-offset: 3px;
+}
+
+.card {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.imageFrame {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.roundedImage {
+  border-radius: 8px;
+}
+
+.circleImage {
+  border-radius: 50%;
+}
+
+.image {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  border: 0;
+}
+
+.caption {
+  display: flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  align-items: center;
+  color: var(--caption-color, #323130);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  background-color: var(--caption-background, #ffffff);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.hoverEffect:hover,
+.hoverEffect:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.hoverEffect:hover .caption,
+.hoverEffect:focus-within .caption {
+  color: var(--caption-hover-color, var(--caption-color, #ffffff));
+  background-color: var(
+    --caption-hover-background,
+    var(--caption-background, #323130)
+  );
+}
+
+.placeholder {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  padding: 24px 16px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #323130;
+  background: #f3f2f1;
+  border: 1px dashed #8a8886;
+  border-radius: 4px;
+}
+
+.placeholderTitle {
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.placeholderText {
+  font-size: 13px;
+  color: #605e5c;
+}
+
+.toolbar {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  padding: 2px;
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #c8c6c4;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.toolbarButton {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  color: #323130;
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.toolbarIcon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.toolbarButton:hover:not(:disabled) {
+  color: #ffffff;
+  background: #0f6cbd;
+}
+
+.toolbarButton:disabled {
+  color: #a19f9d;
+  cursor: default;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background: #a4262c;
+}
+
+.emptyState {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 160px;
+  min-height: 160px;
+  padding: 16px;
+  gap: 12px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px dashed #8a8886;
+  border-radius: 4px;
+}
+
+.editorActions {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 8px;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.addButton {
+  display: inline-flex;
+  min-height: 36px;
+  padding: 7px 14px;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  background: #0f6cbd;
+  border: 1px solid #0f6cbd;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.settingsButton {
+  display: inline-flex;
+  min-height: 36px;
+  padding: 7px 14px;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  color: #0f6cbd;
+  font: inherit;
+  font-weight: 600;
+  background: #ffffff;
+  border: 1px solid #0f6cbd;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.settingsButton:hover {
+  color: #ffffff;
+  background: #0f6cbd;
+}
+
+.addButton:hover {
+  background: #115ea3;
+  border-color: #115ea3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .caption {
+    transition: none;
+  }
+
+  .hoverEffect:hover,
+  .hoverEffect:focus-within {
+    transform: none;
+  }
+}

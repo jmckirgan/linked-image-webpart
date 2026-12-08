@@ -27,12 +27,14 @@ import LinkedImage from './components/LinkedImage';
 
 import {
   CaptionAlignment,
+  CaptionBoxAlignment,
   ImageFit,
   ImageShape,
   ILinkedImageProps,
   LinkedImageAlignment
 } from './components/ILinkedImageProps';
 
+type NumericProperty = number | string;
 
 export interface ILinkedImageWebPartProps {
   imageUrl: string;
@@ -46,16 +48,25 @@ export interface ILinkedImageWebPartProps {
   imageWidth: number;
   imageHeight: number;
   imageFit: ImageFit;
-imageShape: ImageShape;
+  imageShape: ImageShape;
   alignment: LinkedImageAlignment;
   roundedCorners: boolean;
   enableHoverEffect: boolean;
 
   captionText: string;
-  captionFontSize: number;
+  captionFontSize: NumericProperty;
   captionAlignment: CaptionAlignment;
+  captionBackgroundColor: string;
+  captionBackgroundTransparency: NumericProperty;
+  captionTextColor: string;
+  captionWidth: NumericProperty;
+  captionHeight: NumericProperty;
+  captionPaddingTop: NumericProperty;
+  captionPaddingRight: NumericProperty;
+  captionPaddingBottom: NumericProperty;
+  captionPaddingLeft: NumericProperty;
+  captionBoxAlignment: CaptionBoxAlignment;
 }
-
 
 export default class LinkedImageWebPart
   extends BaseClientSideWebPart<ILinkedImageWebPartProps> {
@@ -88,8 +99,10 @@ export default class LinkedImageWebPart
 
           imageFit:
             this.properties.imageFit || 'cover',
-imageShape:
-  this.properties.imageShape || 'standard',
+
+          imageShape:
+            this.properties.imageShape || 'standard',
+
           alignment:
             this.properties.alignment || 'left',
 
@@ -103,10 +116,86 @@ imageShape:
             this.properties.captionText || '',
 
           captionFontSize:
-            this.properties.captionFontSize || 18,
+            this.getNumericProperty(
+              this.properties.captionFontSize,
+              18,
+              8,
+              72
+            ),
 
           captionAlignment:
-            this.properties.captionAlignment || 'centre'
+            this.properties.captionAlignment || 'centre',
+
+          captionBackgroundColor:
+            this.getHexColourProperty(
+              this.properties.captionBackgroundColor,
+              '#ffffff'
+            ),
+
+          captionBackgroundTransparency:
+            this.getNumericProperty(
+              this.properties.captionBackgroundTransparency,
+              0,
+              0,
+              100
+            ),
+
+          captionTextColor:
+            this.getHexColourProperty(
+              this.properties.captionTextColor,
+              '#323130'
+            ),
+
+          captionWidth:
+            this.getNumericProperty(
+              this.properties.captionWidth,
+              0,
+              0,
+              2000
+            ),
+
+          captionHeight:
+            this.getNumericProperty(
+              this.properties.captionHeight,
+              0,
+              0,
+              1000
+            ),
+
+          captionPaddingTop:
+            this.getNumericProperty(
+              this.properties.captionPaddingTop,
+              14,
+              0,
+              200
+            ),
+
+          captionPaddingRight:
+            this.getNumericProperty(
+              this.properties.captionPaddingRight,
+              16,
+              0,
+              200
+            ),
+
+          captionPaddingBottom:
+            this.getNumericProperty(
+              this.properties.captionPaddingBottom,
+              14,
+              0,
+              200
+            ),
+
+          captionPaddingLeft:
+            this.getNumericProperty(
+              this.properties.captionPaddingLeft,
+              16,
+              0,
+              200
+            ),
+
+          captionBoxAlignment:
+            this.properties.captionBoxAlignment || 'centre'
         }
       );
 
@@ -115,7 +204,6 @@ imageShape:
       this.domElement
     );
   }
-
 
   protected onInit(): Promise<void> {
     if (this.properties.openInNewTab === undefined) {
@@ -132,16 +220,15 @@ imageShape:
 
     /*
      * Existing instances created before image-fit support
-     * will default to Cover. Change this to 'original' if
-     * you want historical instances to retain their former
-     * proportional-height behaviour automatically.
+     * continue to default to Cover, matching the current web part.
      */
     if (this.properties.imageFit === undefined) {
       this.properties.imageFit = 'cover';
     }
+
     if (this.properties.imageShape === undefined) {
-  this.properties.imageShape = 'standard';
-}
+      this.properties.imageShape = 'standard';
+    }
 
     if (this.properties.alignment === undefined) {
       this.properties.alignment = 'left';
@@ -173,9 +260,69 @@ imageShape:
       this.properties.captionAlignment = 'centre';
     }
 
+    /*
+     * The defaults below reproduce the old caption appearance. This is
+     * what keeps saved web-part instances backward compatible when the
+     * newly introduced properties are absent from their persisted data.
+     */
+    if (
+      this.properties.captionBackgroundColor === undefined
+    ) {
+      this.properties.captionBackgroundColor = '#ffffff';
+    }
+
+    if (
+      this.properties.captionBackgroundTransparency === undefined
+    ) {
+      this.properties.captionBackgroundTransparency = 0;
+    }
+
+    if (
+      this.properties.captionTextColor === undefined
+    ) {
+      this.properties.captionTextColor = '#323130';
+    }
+
+    if (this.properties.captionWidth === undefined) {
+      this.properties.captionWidth = 0;
+    }
+
+    if (this.properties.captionHeight === undefined) {
+      this.properties.captionHeight = 0;
+    }
+
+    if (
+      this.properties.captionPaddingTop === undefined
+    ) {
+      this.properties.captionPaddingTop = 14;
+    }
+
+    if (
+      this.properties.captionPaddingRight === undefined
+    ) {
+      this.properties.captionPaddingRight = 16;
+    }
+
+    if (
+      this.properties.captionPaddingBottom === undefined
+    ) {
+      this.properties.captionPaddingBottom = 14;
+    }
+
+    if (
+      this.properties.captionPaddingLeft === undefined
+    ) {
+      this.properties.captionPaddingLeft = 16;
+    }
+
+    if (
+      this.properties.captionBoxAlignment === undefined
+    ) {
+      this.properties.captionBoxAlignment = 'centre';
+    }
+
     return super.onInit();
   }
-
 
   protected onDispose(): void {
     ReactDom.unmountComponentAtNode(
@@ -183,11 +330,86 @@ imageShape:
     );
   }
 
+  private getNumericProperty(
+    value: NumericProperty | undefined,
+    fallback: number,
+    minimum: number,
+    maximum: number
+  ): number {
+    const parsedValue: number =
+      typeof value === 'number'
+        ? value
+        : Number(value);
+
+    if (!isFinite(parsedValue)) {
+      return fallback;
+    }
+
+    return Math.min(
+      maximum,
+      Math.max(minimum, parsedValue)
+    );
+  }
+
+  private getHexColourProperty(
+    value: string | undefined,
+    fallback: string
+  ): string {
+    const candidate: string =
+      (value || '').trim();
+
+    return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
+      .test(candidate)
+        ? candidate
+        : fallback;
+  }
+
+  private validateNumber(
+    value: string,
+    minimum: number,
+    maximum: number,
+    zeroMeaning?: string
+  ): string {
+    const candidate: string =
+      String(value).trim();
+
+    if (candidate.length === 0) {
+      return `Enter a number from ${minimum} to ${maximum}.`;
+    }
+
+    const parsedValue: number = Number(candidate);
+
+    if (
+      !isFinite(parsedValue) ||
+      parsedValue < minimum ||
+      parsedValue > maximum
+    ) {
+      return `Enter a number from ${minimum} to ${maximum}.`;
+    }
+
+    if (
+      zeroMeaning &&
+      parsedValue !== 0 &&
+      parsedValue < 1
+    ) {
+      return `Enter 0 (${zeroMeaning}) or a whole-pixel value.`;
+    }
+
+    return '';
+  }
+
+  private validateHexColour(
+    value: string
+  ): string {
+    return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
+      .test(String(value).trim())
+        ? ''
+        : 'Enter a hex colour such as #ffffff or #fff.';
+  }
 
   private async uploadImageToSiteAssets(
     pickerResult: IFilePickerResult
   ): Promise<string> {
-
     const file: File =
       await pickerResult.downloadFileContent();
 
@@ -321,7 +543,6 @@ imageShape:
     );
   }
 
-
   private escapeODataValue(
     value: string
   ): string {
@@ -331,11 +552,9 @@ imageShape:
     );
   }
 
-
   private createSafeFileName(
     originalFileName: string
   ): string {
-
     const cleanedFileName: string =
       originalFileName
         .trim()
@@ -381,10 +600,8 @@ imageShape:
     );
   }
 
-
   protected getPropertyPaneConfiguration():
     IPropertyPaneConfiguration {
-
     return {
       pages: [
         {
@@ -403,54 +620,38 @@ imageShape:
                 PropertyFieldFilePicker(
                   'filePickerResult',
                   {
-                    /*
-                     * The PnP control currently exposes a
-                     * conflicting SPFx context type.
-                     */
-                   // PnP FilePicker currently exposes a conflicting SPFx context type.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-context: this.context as any,
+                    // The PnP FilePicker exposes a conflicting SPFx context type.
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    context: this.context as any,
 
-filePickerResult:
-  this.properties.filePickerResult as IFilePickerResult,
+                    filePickerResult:
+                      this.properties.filePickerResult as IFilePickerResult,
 
-onPropertyChange:
-  this.onPropertyPaneFieldChanged.bind(this),
+                    onPropertyChange:
+                      this.onPropertyPaneFieldChanged.bind(this),
 
-properties:
-  this.properties,
+                    properties:
+                      this.properties,
 
                     onSave: async (
                       result: IFilePickerResult
                     ): Promise<void> => {
-
-                      this.properties
-                        .filePickerResult =
-                          result;
+                      this.properties.filePickerResult = result;
 
                       try {
-                        if (
-                          result.fileAbsoluteUrl
-                        ) {
+                        if (result.fileAbsoluteUrl) {
                           this.properties.imageUrl =
                             result.fileAbsoluteUrl;
                         } else {
                           this.properties.imageUrl =
-                            await this
-                              .uploadImageToSiteAssets(
-                                result
-                              );
+                            await this.uploadImageToSiteAssets(
+                              result
+                            );
                         }
 
                         this.render();
-
-                        this.context
-                          .propertyPane
-                          .refresh();
-
-                      } catch (
-                        error: unknown
-                      ) {
+                        this.context.propertyPane.refresh();
+                      } catch (error: unknown) {
                         const errorMessage: string =
                           error instanceof Error
                             ? error.message
@@ -472,19 +673,12 @@ properties:
                     onChanged: (
                       result: IFilePickerResult
                     ): void => {
-                      this.properties
-                        .filePickerResult =
-                          result;
+                      this.properties.filePickerResult = result;
                     },
 
-                    key:
-                      'linkedImageFilePicker',
-
-                    label:
-                      'Choose image',
-
-                    buttonLabel:
-                      'Browse for image',
+                    key: 'linkedImageFilePicker',
+                    label: 'Choose image',
+                    buttonLabel: 'Browse for image',
 
                     accepts: [
                       '.jpg',
@@ -498,121 +692,55 @@ properties:
                     hideWebSearchTab: true,
 
                     /*
-                     * OneDrive is deliberately hidden because
-                     * its picker presentation is unreliable
-                     * in the current SPFx/PnP combination.
+                     * OneDrive is deliberately hidden because its picker
+                     * presentation is unreliable in the current SPFx/PnP
+                     * combination.
                      */
                     hideOneDriveTab: true,
 
                     /*
-                     * Local upload is enabled. The selected
-                     * file is saved under:
-                     *
+                     * Local upload remains enabled. Files are saved under:
                      * Site Assets/Linked Images
                      */
                     hideLocalUploadTab: false,
-
                     includePageLibraries: false
                   }
                 ),
 
-
                 PropertyPaneTextField(
                   'imageUrl',
                   {
-                    label:
-                      'Or enter an image URL',
-
+                    label: 'Or enter an image URL',
                     description:
                       'Optional: paste an image URL ' +
                       'manually instead of using Browse.'
                   }
                 ),
 
-
                 PropertyPaneTextField(
                   'altText',
                   {
-                    label:
-                      'Alternative text',
-
+                    label: 'Alternative text',
                     description:
                       'Describe the purpose or content ' +
                       'of the image.'
                   }
                 ),
 
-
-                PropertyPaneTextField(
-                  'captionText',
-                  {
-                    label:
-                      'Caption',
-
-                    description:
-                      'Optional text displayed underneath ' +
-                      'the image.'
-                  }
-                ),
-
-
-                PropertyPaneSlider(
-                  'captionFontSize',
-                  {
-                    label:
-                      'Caption font size',
-
-                    min: 12,
-                    max: 36,
-                    step: 1,
-                    showValue: true
-                  }
-                ),
-
-
-                PropertyPaneDropdown(
-                  'captionAlignment',
-                  {
-                    label:
-                      'Caption alignment',
-
-                    options: [
-                      {
-                        key: 'left',
-                        text: 'Left'
-                      },
-                      {
-                        key: 'centre',
-                        text: 'Centre'
-                      },
-                      {
-                        key: 'right',
-                        text: 'Right'
-                      }
-                    ]
-                  }
-                ),
-
-
                 PropertyPaneTextField(
                   'tooltip',
                   {
-                    label:
-                      'Tooltip',
-
+                    label: 'Tooltip',
                     description:
                       'Optional text displayed when a ' +
                       'pointer rests over the image.'
                   }
                 ),
 
-
                 PropertyPaneSlider(
                   'imageWidth',
                   {
-                    label:
-                      'Image width',
-
+                    label: 'Image width',
                     min: 40,
                     max: 1600,
                     step: 10,
@@ -620,13 +748,10 @@ properties:
                   }
                 ),
 
-
                 PropertyPaneSlider(
                   'imageHeight',
                   {
-                    label:
-                      'Image height',
-
+                    label: 'Image height',
                     min: 40,
                     max: 1000,
                     step: 10,
@@ -634,56 +759,48 @@ properties:
                   }
                 ),
 
-
                 PropertyPaneDropdown(
                   'imageFit',
                   {
-                    label:
-                      'Image fit',
-
+                    label: 'Image fit',
                     options: [
                       {
                         key: 'cover',
-                        text:
-                          'Cover - fill and crop'
+                        text: 'Cover - fill and crop'
                       },
                       {
                         key: 'contain',
-                        text:
-                          'Contain - show whole image'
+                        text: 'Contain - show whole image'
                       },
                       {
                         key: 'original',
-                        text:
-                          'Original proportions'
+                        text: 'Original proportions'
                       }
                     ]
                   }
                 ),
-PropertyPaneDropdown(
-  'imageShape',
-  {
-    label: 'Image shape',
 
-    options: [
-      {
-        key: 'standard',
-        text: 'Standard'
-      },
-      {
-        key: 'circle',
-        text: 'Circle'
-      }
-    ]
-  }
-),
+                PropertyPaneDropdown(
+                  'imageShape',
+                  {
+                    label: 'Image shape',
+                    options: [
+                      {
+                        key: 'standard',
+                        text: 'Standard'
+                      },
+                      {
+                        key: 'circle',
+                        text: 'Circle'
+                      }
+                    ]
+                  }
+                ),
 
                 PropertyPaneDropdown(
                   'alignment',
                   {
-                    label:
-                      'Alignment',
-
+                    label: 'Image/card alignment',
                     options: [
                       {
                         key: 'left',
@@ -701,38 +818,228 @@ PropertyPaneDropdown(
                   }
                 ),
 
-
                 PropertyPaneToggle(
                   'roundedCorners',
                   {
-                    label:
-                      'Rounded corners',
-
-                    onText:
-                      'On',
-
-                    offText:
-                      'Off'
+                    label: 'Rounded corners',
+                    onText: 'On',
+                    offText: 'Off'
                   }
                 ),
-
 
                 PropertyPaneToggle(
                   'enableHoverEffect',
                   {
-                    label:
-                      'Hover effect',
-
-                    onText:
-                      'On',
-
-                    offText:
-                      'Off'
+                    label: 'Hover effect',
+                    onText: 'On',
+                    offText: 'Off'
                   }
                 )
               ]
             },
 
+            {
+              groupName: 'Caption appearance',
+
+              groupFields: [
+                PropertyPaneTextField(
+                  'captionText',
+                  {
+                    label: 'Caption',
+                    description:
+                      'Optional text displayed underneath ' +
+                      'the image.'
+                  }
+                ),
+
+                PropertyPaneTextField(
+                  'captionFontSize',
+                  {
+                    label: 'Caption font size (px)',
+                    description:
+                      'Enter a value from 8 to 72.',
+                    onGetErrorMessage: (
+                      value: string
+                    ): string =>
+                      this.validateNumber(
+                        value,
+                        8,
+                        72
+                      ),
+                    deferredValidationTime: 300
+                  }
+                ),
+
+                PropertyPaneTextField(
+                  'captionTextColor',
+                  {
+                    label: 'Caption text colour',
+                    description:
+                      'Enter a hex colour, for example #ffffff.',
+                    onGetErrorMessage: (
+                      value: string
+                    ): string =>
+                      this.validateHexColour(value),
+                    deferredValidationTime: 300
+                  }
+                ),
+
+                PropertyPaneTextField(
+                  'captionBackgroundColor',
+                  {
+                    label: 'Caption background colour',
+                    description:
+                      'Enter a hex colour, for example #05394b.',
+                    onGetErrorMessage: (
+                      value: string
+                    ): string =>
+                      this.validateHexColour(value),
+                    deferredValidationTime: 300
+                  }
+                ),
+
+                PropertyPaneSlider(
+                  'captionBackgroundTransparency',
+                  {
+                    label: 'Caption background transparency',
+                    min: 0,
+                    max: 100,
+                    step: 5,
+                    showValue: true
+                  }
+                ),
+
+                PropertyPaneTextField(
+                  'captionWidth',
+                  {
+                    label: 'Caption width (px)',
+                    description:
+                      'Enter 0 to match the image width, ' +
+                      'or enter an independent width.',
+                    onGetErrorMessage: (
+                      value: string
+                    ): string =>
+                      this.validateNumber(
+                        value,
+                        0,
+                        2000,
+                        'match image width'
+                      ),
+                    deferredValidationTime: 300
+                  }
+                ),
+
+                PropertyPaneTextField(
+                  'captionHeight',
+                  {
+                    label: 'Caption height (px)',
+                    description:
+                      'Enter 0 for automatic height, ' +
+                      'or enter an independent height.',
+                    onGetErrorMessage: (
+                      value: string
+                    ): string =>
+                      this.validateNumber(
+                        value,
+                        0,
+                        1000,
+                        'automatic height'
+                      ),
+                    deferredValidationTime: 300
+                  }
+                ),
+
+                PropertyPaneTextField(
+                  'captionPaddingTop',
+                  {
+                    label: 'Caption padding - top (px)',
+                    onGetErrorMessage: (
+                      value: string
+                    ): string =>
+                      this.validateNumber(value, 0, 200),
+                    deferredValidationTime: 300
+                  }
+                ),
+
+                PropertyPaneTextField(
+                  'captionPaddingRight',
+                  {
+                    label: 'Caption padding - right (px)',
+                    onGetErrorMessage: (
+                      value: string
+                    ): string =>
+                      this.validateNumber(value, 0, 200),
+                    deferredValidationTime: 300
+                  }
+                ),
+
+                PropertyPaneTextField(
+                  'captionPaddingBottom',
+                  {
+                    label: 'Caption padding - bottom (px)',
+                    onGetErrorMessage: (
+                      value: string
+                    ): string =>
+                      this.validateNumber(value, 0, 200),
+                    deferredValidationTime: 300
+                  }
+                ),
+
+                PropertyPaneTextField(
+                  'captionPaddingLeft',
+                  {
+                    label: 'Caption padding - left (px)',
+                    onGetErrorMessage: (
+                      value: string
+                    ): string =>
+                      this.validateNumber(value, 0, 200),
+                    deferredValidationTime: 300
+                  }
+                ),
+
+                PropertyPaneDropdown(
+                  'captionBoxAlignment',
+                  {
+                    label: 'Caption box horizontal alignment',
+                    options: [
+                      {
+                        key: 'left',
+                        text: 'Left'
+                      },
+                      {
+                        key: 'centre',
+                        text: 'Centre'
+                      },
+                      {
+                        key: 'right',
+                        text: 'Right'
+                      }
+                    ]
+                  }
+                ),
+
+                PropertyPaneDropdown(
+                  'captionAlignment',
+                  {
+                    label: 'Caption text alignment',
+                    options: [
+                      {
+                        key: 'left',
+                        text: 'Left'
+                      },
+                      {
+                        key: 'centre',
+                        text: 'Centre'
+                      },
+                      {
+                        key: 'right',
+                        text: 'Right'
+                      }
+                    ]
+                  }
+                )
+              ]
+            },
 
             {
               groupName: 'Link',
@@ -741,27 +1048,19 @@ PropertyPaneDropdown(
                 PropertyPaneTextField(
                   'linkUrl',
                   {
-                    label:
-                      'Destination URL',
-
+                    label: 'Destination URL',
                     description:
                       'Enter the page, document or ' +
                       'website that should open.'
                   }
                 ),
 
-
                 PropertyPaneToggle(
                   'openInNewTab',
                   {
-                    label:
-                      'Open in a new tab',
-
-                    onText:
-                      'Yes',
-
-                    offText:
-                      'No'
+                    label: 'Open in a new tab',
+                    onText: 'Yes',
+                    offText: 'No'
                   }
                 )
               ]

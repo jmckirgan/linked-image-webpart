@@ -9,7 +9,6 @@
   justify-content: flex-start;
 }
 
-
 .centre {
   display: flex;
   justify-content: center;
@@ -34,20 +33,31 @@
 }
 
 .card {
-  display: inline-block;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   overflow: hidden;
   max-width: 100%;
   vertical-align: top;
-  background-color: #ffffff;
+  background-color: transparent;
   transition:
     transform 160ms ease,
     box-shadow 160ms ease;
 }
 
+.imageFrame {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
 .circleCard {
-  background-color: transparent;
   overflow: visible;
+
+  .imageFrame {
+    border-radius: 50%;
+  }
 }
 
 .roundedCard {
@@ -57,21 +67,32 @@
 .image {
   display: block;
   width: 100%;
+  max-width: 100%;
   border: 0;
- 
 }
+
 .caption {
+  display: flex;
+  align-items: center;
   box-sizing: border-box;
-  width: 100%;
-  padding: 14px 16px;
-  color: #323130;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--linked-image-caption-text, #323130);
   font-weight: 600;
   line-height: 1.35;
-  background-color: #ffffff;
-
+  background-color:
+    var(--linked-image-caption-background, #ffffff);
   transition:
     background-color 160ms ease,
     color 160ms ease;
+}
+
+.captionText {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  white-space: normal;
 }
 
 .captionLeft {
@@ -84,6 +105,18 @@
 
 .captionRight {
   text-align: right;
+}
+
+.boxLeft {
+  align-self: flex-start;
+}
+
+.boxCentre {
+  align-self: center;
+}
+
+.boxRight {
+  align-self: flex-end;
 }
 
 .hoverEffect {
@@ -126,7 +159,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card ,
+  .card,
   .caption {
     transition: none;
   }

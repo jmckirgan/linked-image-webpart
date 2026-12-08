@@ -9,6 +9,14 @@
           "manifest": "./src/webparts/linkedImage/LinkedImageWebPart.manifest.json"
         }
       ]
+    },
+    "linked-image-gallery-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/linkedImageGallery/LinkedImageGalleryWebPart.js",
+          "manifest": "./src/webparts/linkedImageGallery/LinkedImageGalleryWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},

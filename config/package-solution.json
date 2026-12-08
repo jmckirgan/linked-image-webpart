@@ -3,7 +3,7 @@
   "solution": {
     "name": "linked-image-client-side-solution",
     "id": "afa40f21-1100-48a6-857d-f989ea96f06e",
-    "version": "1.0.0.0",
+    "version": "1.0.1.9",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "isDomainIsolated": false,

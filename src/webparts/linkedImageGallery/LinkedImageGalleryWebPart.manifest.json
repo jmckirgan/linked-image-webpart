@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "5bec2402-8cab-479c-a508-92df510b3d8c",
+  "alias": "LinkedImageGalleryWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+  "supportedHosts": [
+    "SharePointWebPart",
+    "TeamsPersonalApp",
+    "TeamsTab",
+    "SharePointFullPage"
+  ],
+  "supportsThemeVariants": true,
+  "preconfiguredEntries": [
+    {
+      "groupId": "cf066440-0614-43d6-98ae-0b31cf14c7c3",
+      "group": {
+        "default": "Text, media, and content"
+      },
+      "title": {
+        "default": "Linked Image Gallery"
+      },
+      "description": {
+        "default": "Displays multiple independently linked images in a responsive, configurable gallery."
+      },
+      "officeFabricIconFontName": "PhotoCollection",
+      "properties": {
+        "items": [],
+        "selectedItemId": "",
+        "horizontalGap": 24,
+        "verticalGap": 30,
+        "imagesPerRow": 4,
+        "responsive": true,
+        "galleryAlignment": "centre",
+        "defaultImageWidth": 150,
+        "defaultImageHeight": 90,
+        "defaultImageFit": "cover",
+        "defaultImageShape": "standard",
+        "defaultCardAlignment": "centre",
+        "defaultRoundedCorners": false,
+        "defaultEnableHoverEffect": true,
+        "defaultCaptionFontSize": "14",
+        "defaultCaptionTextColor": "#323130",
+        "defaultCaptionBackgroundColor": "#FFFFFF",
+        "defaultCaptionBackgroundTransparency": 0,
+        "defaultCaptionWidth": 0,
+        "defaultCaptionHeight": 0,
+        "defaultCaptionPaddingTop": 14,
+        "defaultCaptionPaddingRight": 16,
+        "defaultCaptionPaddingBottom": 14,
+        "defaultCaptionPaddingLeft": 16,
+        "defaultCaptionBoxAlignment": "centre",
+        "defaultCaptionTextAlignment": "centre",
+        "defaultCaptionHoverTextColor": "#FFFFFF",
+        "defaultCaptionHoverBackgroundColor": "#323130"
+      }
+    }
+  ]
+}
